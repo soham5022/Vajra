@@ -1,0 +1,677 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Vajra · Storm motion laboratory</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background: #0c101a;
+        color: #e7edf8;
+        font:
+          15px/1.5 system-ui,
+          sans-serif;
+        --accent: #b5fc8a;
+        --border: #2c3443;
+        --text: #9faec6;
+      }
+      header,
+      main,
+      footer {
+        max-width: 1370px;
+        margin: auto;
+        padding: 24px 4%;
+      }
+      header,
+      .row,
+      .actions,
+      .list {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 12px;
+      }
+      header {
+        border-bottom: 1px solid var(--border);
+      }
+      .brand {
+        font-size: 23px;
+        letter-spacing: 4px;
+        display: flex;
+        align-items: center;
+        gap: 13px;
+        font-weight: 850;
+      }
+      .logo {
+        width: 21px;
+        height: 31px;
+        transform: skew(-8deg);
+        background: var(--accent);
+        clip-path: polygon(45% 0, 100% 0, 63% 39%, 96% 39%, 12% 100%, 36% 53%, 0 53%);
+      }
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+      h1 {
+        font-size: clamp(32px, 4.3vw, 54px);
+        letter-spacing: -0.055em;
+        line-height: 1.1;
+        margin: 8px 0;
+      }
+      h2 {
+        font-size: 18px;
+      }
+      p {
+        color: var(--text);
+      }
+      button,
+      .file,
+      select {
+        font:
+          600 13px/1.35 system-ui,
+          sans-serif;
+        padding: 10px 14px;
+        border: 1px solid #343e51;
+        background: #1a2230;
+        border-radius: 8px;
+        cursor: pointer;
+        color: inherit;
+      }
+      button:hover,
+      .file:hover,
+      button:focus-visible,
+      .file:focus-within {
+        border-color: var(--accent);
+      }
+      button.primary {
+        background: var(--accent);
+        color: #152919;
+      }
+      .file input {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        opacity: 0;
+      }
+      small,
+      .badge,
+      dt {
+        font:
+          600 11px/1.5 ui-monospace,
+          monospace;
+        text-transform: uppercase;
+        letter-spacing: 1.25px;
+      }
+      .badge {
+        border: 1px solid #804d24;
+        color: #ffc687;
+        background: #322519;
+        padding: 6px 11px;
+        border-radius: 6px;
+      }
+      small {
+        color: var(--accent);
+      }
+      .intro {
+        margin: 12px 0 25px;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: minmax(0, 2fr) minmax(275px, 1fr);
+        gap: 18px;
+      }
+      section,
+      aside {
+        background: #121927;
+        border: 1px solid var(--border);
+        border-radius: 18px;
+        padding: 22px;
+        min-width: 0;
+      }
+      .map {
+        padding: 0;
+        overflow: hidden;
+      }
+      .map .row {
+        padding: 14px 18px;
+      }
+      .map canvas {
+        width: 100%;
+        display: block;
+        cursor: crosshair;
+        background: #101925;
+      }
+      .legend {
+        display: flex;
+        gap: 7px;
+        align-items: center;
+        font-size: 12px;
+        color: var(--text);
+      }
+      .swatch {
+        display: block;
+        width: 118px;
+        height: 8px;
+        background: linear-gradient(90deg, #1a3544, #197c92, #47be9d, #f8d570, #eb6843, #c484f6);
+        border-radius: 6px;
+      }
+      .timeline {
+        border-top: 1px solid var(--border);
+      }
+      input[type='range'] {
+        accent-color: var(--accent);
+        min-width: 90px;
+        flex: 1;
+      }
+      .big {
+        font-size: 52px;
+        font-weight: 700;
+        line-height: 1.4;
+        letter-spacing: -2px;
+        color: var(--accent);
+      }
+      .big span {
+        color: var(--text);
+        font-size: 17px;
+        letter-spacing: 0;
+      }
+      .note {
+        background: #1a2434;
+        padding: 14px;
+        border-radius: 11px;
+        font-size: 14px;
+        color: #c1cfe4;
+      }
+      dt {
+        color: var(--text);
+      }
+      dd {
+        margin: 0;
+        font-weight: 650;
+      }
+      dl {
+        display: grid;
+        gap: 15px;
+        grid-template-columns: 1fr 1fr;
+        padding: 18px 0;
+        margin: 17px 0;
+        border-block: 1px solid var(--border);
+      }
+      .list {
+        margin: 13px 0;
+        font-size: 13px;
+      }
+      .bar {
+        height: 6px;
+        background: #273344;
+        border-radius: 6px;
+        overflow: hidden;
+      }
+      .bar i {
+        display: block;
+        height: 100%;
+        background: #64cfdd;
+      }
+      aside .row {
+        margin-top: 15px;
+      }
+      #result {
+        margin-top: 8px;
+      }
+      #spot {
+        font-size: 14px;
+        color: var(--text);
+      }
+      #error {
+        color: #ffafa0;
+      }
+      details {
+        border-top: 1px solid var(--border);
+        margin: 20px 0;
+        padding: 18px 0;
+      }
+      summary {
+        cursor: pointer;
+        font-weight: 600;
+      }
+      details p {
+        margin: 12px 0;
+        max-width: 930px;
+      }
+      footer {
+        padding-top: 0;
+        font-size: 13px;
+        color: var(--text);
+      }
+      .controls {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin: 12px 0;
+      }
+      #horizon {
+        min-width: 70px;
+      }
+      #ticker {
+        color: #ffc785;
+        margin-top: 18px;
+        font-size: 14px;
+      }
+      @media (max-width: 790px) {
+        .grid {
+          grid-template-columns: 1fr;
+        }
+        main,
+        header,
+        footer {
+          padding: 15px;
+        }
+        .actions {
+          gap: 7px;
+        }
+        button,
+        .file,
+        select {
+          font-size: 12px;
+          padding: 9px 10px;
+        }
+        .map .row {
+          padding: 12px;
+        }
+        .intro {
+          margin-top: 0;
+        }
+        .legend {
+          font-size: 11px;
+        }
+        .swatch {
+          width: 72px;
+        }
+        .map canvas {
+          min-height: 214px;
+        }
+        aside {
+          padding: 16px;
+        }
+        .big {
+          font-size: 42px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="brand"><span class="logo"></span>VAJRA</div>
+      <div class="actions">
+        <button id="reset">Reset</button
+        ><label class="file"
+          >Import grid<input type="file" id="file" accept=".json,application/json" /></label
+        ><button id="export" class="primary">Export field ↓</button>
+      </div>
+    </header>
+    <main>
+      <div class="intro row">
+        <div>
+          <small>Storm motion lab &nbsp; / &nbsp; 01</small>
+          <h1>Follow the storm.</h1>
+          <p>Compare echoes across two frames and explore where a cell could move.</p>
+        </div>
+        <span class="badge" id="mode">Synthetic data · no live alerts</span>
+      </div>
+      <p id="error" role="alert"></p>
+      <div class="grid">
+        <section class="map">
+          <div class="row">
+            <h2>Observation grid</h2>
+            <select aria-label="Map layer" id="layer">
+              <option value="field">Projected index</option>
+              <option value="now">Radar · now</option>
+              <option value="previous">Radar · −15 min</option>
+              <option value="lightning">Lightning · now</option>
+              <option value="cloud">Cold cloud · now</option>
+            </select>
+          </div>
+          <canvas
+            width="900"
+            height="540"
+            id="map"
+            tabindex="0"
+            aria-label="Storm intensity field. Select a cell with the pointer or arrow keys."
+          ></canvas>
+          <div class="row">
+            <div class="legend">0 <span class="swatch"></span> 100</div>
+            <small id="caption">Projected field</small>
+          </div>
+          <div class="row timeline">
+            <button id="play" class="primary">▶ Replay</button
+            ><input
+              type="range"
+              aria-label="Minutes ahead"
+              id="time"
+              min="0"
+              step="15"
+              max="120"
+              value="30"
+            /><output id="horizon">+30 min</output>
+          </div>
+        </section>
+        <aside>
+          <div class="row" style="margin: 0">
+            <h2>Cell inspector</h2>
+            <button id="find">Find peak</button>
+          </div>
+          <div id="result" aria-live="polite"></div>
+          <p id="spot"></p>
+          <div id="bars"></div>
+          <dl id="stats"></dl>
+          <div class="note" id="explain"></div>
+          <p id="ticker"></p>
+        </aside>
+      </div>
+      <details>
+        <summary>How it works and how to import grids</summary>
+        <p>
+          The demo uses an illustrative 30 × 18 grid. Every input is an index from 0 to 100. The motion
+          estimator shifts the earlier radar field by up to three cells in each direction and minimises
+          mean squared error on a fixed interior window. A single motion vector advects all cells. The
+          combined index uses radar (55%), lightning (25%) and cold cloud (20%) with a time decay. Empty
+          borders represent areas outside the source frame. No new storms are generated.
+        </p>
+        <p>
+          Download the example JSON, replace the values and import it again. Use four aligned numeric
+          grids named previous, now, lightning and cloud. The two radar frames must be 15 minutes apart.
+          The index is illustrative and has no probability calibration. The watch threshold is 60 points.
+        </p>
+        <button id="template">Download example JSON</button>
+      </details>
+    </main>
+    <footer>
+      Research demonstration only. No geographic or operational warning coverage. Do not use for safety
+      decisions.
+    </footer>
+    <script id="engine">
+      const W = 30,
+        H = 18
+      function grid(fn) {
+        return Array.from({ length: H }, (_, y) => Array.from({ length: W }, (_, x) => fn(x, y)))
+      }
+      function scenario() {
+        const storm = (x, y, s = 1) =>
+          Math.min(
+            100,
+            Math.round(
+              99 * Math.exp(-(((x - 10) / 3.7) ** 2 + ((y - 7) / 3.1) ** 2) / s) +
+                72 * Math.exp(-(((x - 18) / 4.2) ** 2 + ((y - 13) / 2.6) ** 2) / s),
+            ),
+          )
+        return {
+          previous: grid((x, y) => storm(x + 1, y)),
+          now: grid((x, y) => storm(x, y)),
+          lightning: grid((x, y) => storm(x, y, 0.5)),
+          cloud: grid((x, y) => storm(x, y, 2.4)),
+        }
+      }
+      function validate(data) {
+        for (const key of ['previous', 'now', 'lightning', 'cloud']) {
+          const a = data?.[key]
+          if (
+            !Array.isArray(a) ||
+            a.length !== H ||
+            a.some(
+              (r) =>
+                !Array.isArray(r) ||
+                r.length !== W ||
+                r.some((n) => !Number.isFinite(n) || n < 0 || n > 100),
+            )
+          )
+            throw Error('Invalid ' + key + '. Supply 18 rows of 30 numbers between 0 and 100.')
+        }
+        return data
+      }
+      function forecast(data, minutes) {
+        validate(data)
+        if (!Number.isInteger(minutes) || minutes < 0 || minutes > 120 || minutes % 15)
+          throw Error('Choose 0 to 120 minutes in 15 minute steps.')
+        let best = Infinity,
+          dx = 0,
+          dy = 0
+        for (let j = -3; j <= 3; j++)
+          for (let i = -3; i <= 3; i++) {
+            let loss = 0
+            for (let y = 3; y < H - 3; y++)
+              for (let x = 3; x < W - 3; x++) loss += (data.previous[y - j][x - i] - data.now[y][x]) ** 2
+            if (loss < best || (loss === best && i * i + j * j < dx * dx + dy * dy)) {
+              best = loss
+              dx = i
+              dy = j
+            }
+          }
+        const steps = minutes / 15,
+          scale = 0.96 ** steps
+        let peak = { x: 0, y: 0, v: -1 },
+          count = 0
+        const field = grid((x, y) => {
+          const a = x - dx * steps,
+            b = y - dy * steps
+          const v =
+            a < 0 || a >= W || b < 0 || b >= H
+              ? 0
+              : Math.round(
+                  scale * (data.now[b][a] * 0.55 + data.lightning[b][a] * 0.25 + data.cloud[b][a] * 0.2),
+                )
+          if (v > peak.v) peak = { x, y, v }
+          if (v >= 60) count++
+          return v
+        })
+        return { field, minutes, dx, dy, peak, count, rmse: Math.sqrt(best / ((H - 6) * (W - 6))) }
+      }
+    </script>
+    <script>
+      const $ = (id) => document.getElementById(id)
+      let data = scenario(),
+        result,
+        pin = null,
+        timer
+      const canvas = $('map'),
+        ctx = canvas.getContext('2d')
+      const palette = [
+        '#192d42',
+        '#1c455d',
+        '#196c82',
+        '#168a96',
+        '#32aa9b',
+        '#72c991',
+        '#e4d670',
+        '#fba84e',
+        '#eb6843',
+        '#d95065',
+        '#c484f6',
+      ]
+      function render() {
+        const t = Number($('time').value),
+          layer = $('layer').value
+        result = forecast(data, t)
+        const { field, peak, dx, dy, rmse, count } = result
+        const view = layer === 'field' ? field : data[layer]
+        const { x, y } = pin || peak
+        ctx.fillStyle = '#111b2a'
+        ctx.fillRect(0, 0, 900, 540)
+        for (let j = 0; j < H; j++)
+          for (let i = 0; i < W; i++) {
+            const value = view[j][i]
+            ctx.fillStyle = palette[Math.min(10, Math.round(value / 10))]
+            ctx.beginPath()
+            ctx.roundRect(i * 30 + 1, j * 30 + 1, 28, 28, 4)
+            ctx.fill()
+            if (i % 5 === 0 && j % 5 === 0) {
+              ctx.fillStyle = '#d4effc55'
+              ctx.fillRect(i * 30, j * 30, 3, 3)
+            }
+          }
+        const ahead = layer === 'field' ? t / 15 : 0
+        const sx = x - dx * ahead,
+          sy = y - dy * ahead
+        if (layer === 'field' && ahead > 0 && sx >= 0 && sx < W && sy >= 0 && sy < H) {
+          ctx.save()
+          ctx.lineWidth = 3
+          ctx.setLineDash([6, 6])
+          ctx.strokeStyle = '#fff'
+          ctx.beginPath()
+          ctx.moveTo(sx * 30 + 15, sy * 30 + 15)
+          ctx.lineTo(x * 30 + 15, y * 30 + 15)
+          ctx.stroke()
+          ctx.restore()
+          ctx.beginPath()
+          ctx.arc(sx * 30 + 15, sy * 30 + 15, 5, 0, Math.PI * 2)
+          ctx.fillStyle = '#fff'
+          ctx.fill()
+        }
+        ctx.strokeStyle = '#fff'
+        ctx.lineWidth = 4
+        ctx.strokeRect(x * 30 + 1, y * 30 + 1, 28, 28)
+        $('caption').textContent =
+          layer === 'field' ? 'Projected · +' + t + ' min' : $('layer').selectedOptions[0].textContent
+        $('horizon').textContent = '+' + t + ' min'
+        $('result').innerHTML = '<div class="big">' + view[y][x] + '<span> / 100</span></div>'
+        $('spot').textContent =
+          'Column ' + (x + 1) + ' · Row ' + (y + 1) + ' · ' + (pin ? 'Pinned cell' : 'Projected peak')
+        const inside = sx >= 0 && sx < W && sy >= 0 && sy < H
+        $('bars').replaceChildren()
+        if (inside)
+          for (const [name, k] of [
+            ['Radar', 'now'],
+            ['Lightning', 'lightning'],
+            ['Cold cloud', 'cloud'],
+          ]) {
+            const val = data[k][sy][sx]
+            const row = document.createElement('div')
+            row.innerHTML =
+              '<div class="list"><span>' +
+              name +
+              '</span><b>' +
+              val.toFixed(0) +
+              '</b></div><div class="bar"><i style="width:' +
+              val +
+              '%"></i></div>'
+            $('bars').append(row)
+          }
+        const direction =
+          dx === 0 && dy === 0
+            ? 'Stationary'
+            : (dy < 0 ? 'N' : dy > 0 ? 'S' : '') + (dx > 0 ? 'E' : dx < 0 ? 'W' : '')
+        $('stats').innerHTML =
+          '<div><dt>Motion / 15 min</dt><dd>' +
+          Math.hypot(dx, dy).toFixed(1) +
+          ' cells ' +
+          direction +
+          '</dd></div><div><dt>Fit error</dt><dd>' +
+          rmse.toFixed(2) +
+          ' points</dd></div>'
+        $('explain').textContent = !inside
+          ? 'Outside source coverage. No projection at this location.'
+          : layer !== 'field'
+            ? 'Viewing a single input layer. Bars show the current observations at this cell.'
+            : 'Source cell ' +
+              (sx + 1) +
+              ', ' +
+              (sy + 1) +
+              '. Radar contributes ' +
+              Math.round(data.now[sy][sx] * 0.55 * 0.96 ** ahead) +
+              ' points before adding the lightning and cloud signals.'
+        $('ticker').textContent = count + ' projected cells at or above 60 · +' + t + ' min'
+      }
+      canvas.onclick = (e) => {
+        const r = canvas.getBoundingClientRect()
+        pin = {
+          x: Math.min(W - 1, Math.floor((W * (e.clientX - r.left)) / r.width)),
+          y: Math.min(H - 1, Math.floor((H * (e.clientY - r.top)) / r.height)),
+        }
+        render()
+      }
+      canvas.onkeydown = (e) => {
+        if (!e.key.startsWith('Arrow')) return
+        e.preventDefault()
+        const { x, y } = pin || result.peak
+        pin = {
+          x: Math.max(0, Math.min(W - 1, x + (e.key === 'ArrowRight') - (e.key === 'ArrowLeft'))),
+          y: Math.max(0, Math.min(H - 1, y + (e.key === 'ArrowDown') - (e.key === 'ArrowUp'))),
+        }
+        render()
+      }
+      function pause() {
+        clearInterval(timer)
+        timer = null
+        $('play').textContent = '▶ Replay'
+      }
+      $('play').onclick = () => {
+        if (timer) return pause()
+        $('layer').value = 'field'
+        $('play').textContent = 'Ⅱ Pause'
+        timer = setInterval(() => {
+          $('time').value = (Number($('time').value) + 15) % 135
+          render()
+        }, 900)
+      }
+      $('time').oninput = () => {
+        pause()
+        $('layer').value = 'field'
+        render()
+      }
+      $('layer').onchange = () => {
+        pause()
+        render()
+      }
+      $('find').onclick = () => {
+        pin = null
+        $('layer').value = 'field'
+        render()
+      }
+      function setData(value, label) {
+        pause()
+        pin = null
+        data = value
+        $('mode').textContent = label
+        $('error').textContent = ''
+        $('time').value = 30
+        $('layer').value = 'field'
+        render()
+      }
+      $('reset').onclick = () => {
+        $('file').value = ''
+        setData(scenario(), 'Synthetic data · no live alerts')
+      }
+      $('file').onchange = async (e) => {
+        try {
+          const file = e.target.files[0]
+          if (!file) return
+          if (file.size > 200000) throw Error('Use a grid under 200 KB.')
+          setData(validate(JSON.parse(await file.text())), 'Imported grid · simulation')
+        } catch (err) {
+          $('error').textContent = err.message + ' Previous grid retained.'
+        }
+      }
+      function download(name, payload) {
+        const link = document.createElement('a')
+        link.href = URL.createObjectURL(
+          new Blob([JSON.stringify(payload)], { type: 'application/json' }),
+        )
+        link.download = name
+        link.click()
+        setTimeout(() => URL.revokeObjectURL(link.href), 1500)
+      }
+      $('export').onclick = () =>
+        download('projection.json', { source: $('mode').textContent, ...result })
+      $('template').onclick = () => download('example.json', scenario())
+      render()
+    </script>
+  </body>
+</html>
